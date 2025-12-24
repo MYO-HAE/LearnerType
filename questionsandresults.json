@@ -1,0 +1,804 @@
+{
+  "version": "1.1.0",
+  "locales": ["ko", "en"],
+  "meta": {
+    "app_name": { "ko": "학습자 유형 테스트", "en": "Learner Type Quiz" },
+    "disclaimer": {
+      "ko": "이 테스트는 학습 선호/강점을 파악하기 위한 참고용입니다. 의학적·심리학적 진단이 아닙니다.",
+      "en": "This quiz is for learning preferences/strengths and self-reflection. It is not a medical or psychological diagnosis."
+    }
+  },
+  "ui_strings": {
+    "nav": {
+      "home": { "ko": "홈", "en": "Home" },
+      "back": { "ko": "이전", "en": "Back" },
+      "next": { "ko": "다음", "en": "Next" },
+      "start": { "ko": "시작하기", "en": "Start" },
+      "submit": { "ko": "결과 보기", "en": "See Results" },
+      "restart": { "ko": "다시 하기", "en": "Restart" },
+      "try_another_model": { "ko": "다른 테스트 해보기", "en": "Try Another Model" },
+      "share": { "ko": "공유하기", "en": "Share" },
+      "copy_link": { "ko": "링크 복사", "en": "Copy Link" },
+      "language": { "ko": "언어", "en": "Language" }
+    },
+    "sections": {
+      "summary": { "ko": "요약", "en": "Summary" },
+      "traits": { "ko": "특징", "en": "Traits" },
+      "study_tips": { "ko": "공부 팁", "en": "Study Tips" },
+      "recommended_formats": { "ko": "추천 학습 포맷", "en": "Recommended Formats" }
+    },
+    "quiz": {
+      "choose_one": { "ko": "가장 가까운 것 1개를 선택하세요.", "en": "Choose one option that fits you best." },
+      "likert_prompt": { "ko": "나에게 얼마나 해당하나요?", "en": "How true is this for you?" },
+      "progress": { "ko": "진행", "en": "Progress" },
+      "validation_missing": { "ko": "선택하지 않은 문항이 있어요. 모두 답변 후 결과를 볼 수 있어요.", "en": "You have unanswered questions. Please answer all questions to view results." }
+    },
+    "ads": {
+      "anchor_label": { "ko": "광고", "en": "Ad" },
+      "pre_result_notice": { "ko": "결과를 불러오는 중…", "en": "Loading your results…" }
+    }
+  },
+  "models": {
+    "vark": {
+      "id": "vark",
+      "title": { "ko": "VARK 학습 선호", "en": "VARK Learning Preference" },
+      "time_estimate": { "ko": "약 3–5분", "en": "About 3–5 minutes" },
+      "question_type": "single_select",
+      "tags": ["V", "A", "R", "K"]
+    },
+    "kolb": {
+      "id": "kolb",
+      "title": { "ko": "Kolb 학습 스타일", "en": "Kolb Learning Styles" },
+      "time_estimate": { "ko": "약 3–5분", "en": "About 3–5 minutes" },
+      "question_type": "single_select",
+      "tags": ["CE", "RO", "AC", "AE"]
+    },
+    "gardner": {
+      "id": "gardner",
+      "title": { "ko": "다중지능(강점) 체크", "en": "Multiple Intelligences (Strengths)" },
+      "time_estimate": { "ko": "약 4–5분", "en": "About 4–5 minutes" },
+      "question_type": "likert_1_5",
+      "tags": ["LOG", "LIN", "SPA", "MUS", "KIN", "INTER", "INTRA"],
+      "likert_scale": {
+        "min": 1,
+        "max": 5,
+        "labels": {
+          "1": { "ko": "전혀 아니다", "en": "Not at all" },
+          "2": { "ko": "아니다", "en": "Slightly not" },
+          "3": { "ko": "보통", "en": "Neutral" },
+          "4": { "ko": "그렇다", "en": "Mostly true" },
+          "5": { "ko": "매우 그렇다", "en": "Very true" }
+        }
+      }
+    }
+  },
+  "scoring_rules": {
+    "vark": {
+      "item_scoring": "each_answer_adds_1_to_tag",
+      "result_selection": {
+        "primary": "highest_score",
+        "multimodal_if_top1_minus_top2_lte": 1,
+        "balanced_if_max_minus_min_lte": 2,
+        "balanced_requires_modalities_within_1_of_top_at_least": 3
+      },
+      "multimodal_pairs": ["V+A", "V+R", "V+K", "A+R", "A+K", "R+K"]
+    },
+    "kolb": {
+      "item_scoring": "each_answer_adds_1_to_tag",
+      "derived_styles": {
+        "DIVERGER": ["CE", "RO"],
+        "ASSIMILATOR": ["AC", "RO"],
+        "CONVERGER": ["AC", "AE"],
+        "ACCOMMODATOR": ["CE", "AE"]
+      },
+      "result_selection": {
+        "primary": "max_style_score",
+        "mixed_if_tie_for_top": true,
+        "show_close_secondary_if_top1_minus_top2_lte": 1
+      }
+    },
+    "gardner": {
+      "item_scoring": "likert_value_added_to_tag_bucket",
+      "aggregation": "average_per_tag",
+      "result_selection": {
+        "primary_top_n": 2,
+        "show_top_3_if_score2_minus_score3_lte": 0.3,
+        "include_ties_cap": 3
+      }
+    }
+  },
+  "questions": {
+    "vark": [
+      {
+        "id": "VARK-01",
+        "prompt": { "ko": "새로운 주제를 배울 때, 보통 나는…", "en": "When I start learning a new topic, I usually…" },
+        "options": [
+          { "id": "VARK-01-A", "text": { "ko": "그림/도표로 전체 흐름부터 잡는다.", "en": "I look for diagrams to see the overall structure." }, "tag": "V" },
+          { "id": "VARK-01-B", "text": { "ko": "누가 설명해주면 듣고 대화하면서 이해한다.", "en": "I understand by listening and talking it through." }, "tag": "A" },
+          { "id": "VARK-01-C", "text": { "ko": "글로 된 요약/정의를 읽으면서 정리한다.", "en": "I read a written summary/definitions and organize it." }, "tag": "R" },
+          { "id": "VARK-01-D", "text": { "ko": "일단 해보거나 예시를 따라 하며 감을 잡는다.", "en": "I try it hands-on or follow an example to get the feel." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-02",
+        "prompt": { "ko": "수업/회의 내용을 오래 기억하려면…", "en": "To remember what I learned in a class/meeting…" },
+        "options": [
+          { "id": "VARK-02-A", "text": { "ko": "슬라이드, 차트, 색 표시 같은 시각 자료가 도움이 된다.", "en": "Visuals like slides, charts, and color cues help." }, "tag": "V" },
+          { "id": "VARK-02-B", "text": { "ko": "녹음해서 다시 듣거나 핵심을 말로 정리하면 좋다.", "en": "Re-listening or summarizing out loud helps." }, "tag": "A" },
+          { "id": "VARK-02-C", "text": { "ko": "노트를 꼼꼼히 적고 다시 읽어보면 기억이 난다.", "en": "Detailed notes and rereading work best." }, "tag": "R" },
+          { "id": "VARK-02-D", "text": { "ko": "과제/실습으로 직접 적용해보면 잘 기억난다.", "en": "Applying it through practice/tasks makes it stick." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-03",
+        "prompt": { "ko": "처음 가는 곳을 찾아갈 때 나는…", "en": "When finding my way somewhere new, I…" },
+        "options": [
+          { "id": "VARK-03-A", "text": { "ko": "지도를 보거나 동선이 보이는 화면을 참고한다.", "en": "Prefer maps/visual navigation screens." }, "tag": "V" },
+          { "id": "VARK-03-B", "text": { "ko": "“어디서 꺾고, 뭐가 보이면…” 같은 설명을 듣고 따라간다.", "en": "Follow spoken directions (“turn here when you see…”)." }, "tag": "A" },
+          { "id": "VARK-03-C", "text": { "ko": "주소/길 안내를 글로 읽고 그대로 따라간다.", "en": "Follow written directions step-by-step." }, "tag": "R" },
+          { "id": "VARK-03-D", "text": { "ko": "한 번 직접 가보면서 몸으로 익히는 편이다.", "en": "Learn by going once and building memory through movement." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-04",
+        "prompt": { "ko": "새로운 앱/도구를 배울 때 가장 편한 건…", "en": "When learning a new app/tool, I prefer…" },
+        "options": [
+          { "id": "VARK-04-A", "text": { "ko": "화면 캡처/짧은 튜토리얼 이미지 보면서 따라 하기", "en": "Following screenshots/visual walkthroughs." }, "tag": "V" },
+          { "id": "VARK-04-B", "text": { "ko": "옆에서 말로 알려주는 걸 들으면서 따라 하기", "en": "Someone guiding me verbally as I follow along." }, "tag": "A" },
+          { "id": "VARK-04-C", "text": { "ko": "사용법 문서/가이드를 읽고 이해한 뒤 시작하기", "en": "Reading the guide/docs first." }, "tag": "R" },
+          { "id": "VARK-04-D", "text": { "ko": "일단 눌러보며 시행착오로 익히기", "en": "Clicking around and learning by trial and error." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-05",
+        "prompt": { "ko": "시험/발표 준비할 때 나는…", "en": "When preparing for an exam/presentation…" },
+        "options": [
+          { "id": "VARK-05-A", "text": { "ko": "마인드맵/도식으로 한 번에 정리한다.", "en": "I map it out with diagrams/mind maps." }, "tag": "V" },
+          { "id": "VARK-05-B", "text": { "ko": "소리 내서 설명하거나 누군가에게 말로 풀어본다.", "en": "I explain it out loud to someone (or to myself)." }, "tag": "A" },
+          { "id": "VARK-05-C", "text": { "ko": "요약 노트를 쓰고 반복해서 읽는다.", "en": "I write summaries and reread them." }, "tag": "R" },
+          { "id": "VARK-05-D", "text": { "ko": "문제를 풀거나 리허설처럼 실제로 연습한다.", "en": "I practice with problems or rehearsal." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-06",
+        "prompt": { "ko": "복잡한 개념을 이해할 때 나는…", "en": "To understand a complex concept, I…" },
+        "options": [
+          { "id": "VARK-06-A", "text": { "ko": "구조도/흐름도를 보면 이해가 빨라진다.", "en": "Understand faster with structure/flow diagrams." }, "tag": "V" },
+          { "id": "VARK-06-B", "text": { "ko": "질문하면서 대화로 풀어야 감이 온다.", "en": "Need to talk through it and ask questions." }, "tag": "A" },
+          { "id": "VARK-06-C", "text": { "ko": "정의/근거를 글로 정리해야 머리에 들어온다.", "en": "Need written definitions/reasoning." }, "tag": "R" },
+          { "id": "VARK-06-D", "text": { "ko": "실제 사례에 적용해봐야 확실히 이해된다.", "en": "Need to apply it to a real example." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-07",
+        "prompt": { "ko": "팀에서 내용을 공유할 때 내가 선호하는 방식은…", "en": "When sharing information in a team, I prefer…" },
+        "options": [
+          { "id": "VARK-07-A", "text": { "ko": "한 장짜리 도표/인포그래픽으로 정리", "en": "A one-page visual summary/infographic." }, "tag": "V" },
+          { "id": "VARK-07-B", "text": { "ko": "짧게 브리핑하면서 말로 설명", "en": "A quick verbal briefing." }, "tag": "A" },
+          { "id": "VARK-07-C", "text": { "ko": "문서/메모로 글로 정리해서 공유", "en": "A written doc/memo." }, "tag": "R" },
+          { "id": "VARK-07-D", "text": { "ko": "직접 데모/시연하면서 보여주기", "en": "A live demo/show-and-tell." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-08",
+        "prompt": { "ko": "레시피(요리)를 배울 때 나는…", "en": "When learning a recipe, I…" },
+        "options": [
+          { "id": "VARK-08-A", "text": { "ko": "사진/영상으로 단계 확인하면서 한다.", "en": "Follow photos/videos step-by-step." }, "tag": "V" },
+          { "id": "VARK-08-B", "text": { "ko": "누가 말로 알려주면 듣고 따라 한다.", "en": "Prefer spoken guidance while cooking." }, "tag": "A" },
+          { "id": "VARK-08-C", "text": { "ko": "레시피 글을 읽고 순서대로 한다.", "en": "Read the recipe text and follow it." }, "tag": "R" },
+          { "id": "VARK-08-D", "text": { "ko": "일단 만들어보며 간/불 조절은 감으로 맞춘다.", "en": "Learn by doing and adjusting through feel." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-09",
+        "prompt": { "ko": "공부 자료를 고를 때 나는…", "en": "When choosing study materials, I…" },
+        "options": [
+          { "id": "VARK-09-A", "text": { "ko": "표/그림/강조 표시가 잘 된 자료가 좋다.", "en": "Prefer materials with visuals and highlights." }, "tag": "V" },
+          { "id": "VARK-09-B", "text": { "ko": "듣는 설명(오디오/강의)이 있으면 더 좋다.", "en": "Prefer materials with audio explanations." }, "tag": "A" },
+          { "id": "VARK-09-C", "text": { "ko": "글로 논리적으로 정리된 자료가 좋다.", "en": "Prefer well-structured text." }, "tag": "R" },
+          { "id": "VARK-09-D", "text": { "ko": "연습문제/활동이 포함된 자료가 좋다.", "en": "Prefer materials with exercises/activities." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-10",
+        "prompt": { "ko": "어려운 내용을 외울 때 나는…", "en": "To memorize difficult content, I…" },
+        "options": [
+          { "id": "VARK-10-A", "text": { "ko": "이미지/색/배치로 ‘장면’처럼 기억한다.", "en": "Create visual scenes with color/layout cues." }, "tag": "V" },
+          { "id": "VARK-10-B", "text": { "ko": "소리 내 반복하거나 리듬/라임으로 외운다.", "en": "Repeat out loud or use rhythm/rhyme." }, "tag": "A" },
+          { "id": "VARK-10-C", "text": { "ko": "목록으로 정리해 적고 여러 번 읽는다.", "en": "Write lists and reread them." }, "tag": "R" },
+          { "id": "VARK-10-D", "text": { "ko": "플래시카드/동작 같은 ‘몸을 쓰는 방식’을 섞는다.", "en": "Use flashcards/movement while studying." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-11",
+        "prompt": { "ko": "프로젝트를 시작할 때 나는 보통…", "en": "When starting a project, I usually…" },
+        "options": [
+          { "id": "VARK-11-A", "text": { "ko": "전체 구조를 먼저 그려본다.", "en": "Sketch the overall structure first." }, "tag": "V" },
+          { "id": "VARK-11-B", "text": { "ko": "누군가와 말로 방향을 맞춘다.", "en": "Talk it through to align direction." }, "tag": "A" },
+          { "id": "VARK-11-C", "text": { "ko": "목표/요구사항을 문서로 정리한다.", "en": "Write goals/requirements." }, "tag": "R" },
+          { "id": "VARK-11-D", "text": { "ko": "작은 샘플/프로토타입을 바로 만들어본다.", "en": "Build a quick prototype." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-12",
+        "prompt": { "ko": "실수나 오류를 잡을 때 나는…", "en": "When fixing mistakes/bugs, I…" },
+        "options": [
+          { "id": "VARK-12-A", "text": { "ko": "화면/로그를 비교하며 패턴을 찾는다.", "en": "Compare screens/logs to spot patterns." }, "tag": "V" },
+          { "id": "VARK-12-B", "text": { "ko": "누군가에게 상황을 말로 설명하며 원인을 찾는다.", "en": "Explain the situation out loud to find the cause." }, "tag": "A" },
+          { "id": "VARK-12-C", "text": { "ko": "단계별 체크리스트처럼 적어가며 확인한다.", "en": "Follow a written step-by-step checklist." }, "tag": "R" },
+          { "id": "VARK-12-D", "text": { "ko": "방법을 바꿔가며 빨리 테스트해서 되는 조합을 찾는다.", "en": "Quickly test variations to see what works." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-13",
+        "prompt": { "ko": "내가 집중이 가장 잘 되는 학습 환경은…", "en": "I focus best when…" },
+        "options": [
+          { "id": "VARK-13-A", "text": { "ko": "자료/공간이 시각적으로 깔끔하게 정돈돼 있을 때", "en": "The space/materials are visually organized." }, "tag": "V" },
+          { "id": "VARK-13-B", "text": { "ko": "필요하면 말로 질문하거나 설명할 수 있을 때", "en": "I can ask questions or talk things out." }, "tag": "A" },
+          { "id": "VARK-13-C", "text": { "ko": "조용히 읽고 쓰기 좋은 환경일 때", "en": "It’s quiet for reading/writing." }, "tag": "R" },
+          { "id": "VARK-13-D", "text": { "ko": "가끔 움직이거나 손으로 할 게 있을 때", "en": "I can move a bit or do something hands-on." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-14",
+        "prompt": { "ko": "새로운 규칙/정책을 이해할 때 나는…", "en": "To understand a new rule/policy, I…" },
+        "options": [
+          { "id": "VARK-14-A", "text": { "ko": "핵심을 도표로 요약해보면 바로 이해된다.", "en": "Need a diagram/visual summary." }, "tag": "V" },
+          { "id": "VARK-14-B", "text": { "ko": "사례를 들어 말로 설명해주면 이해가 쉽다.", "en": "Prefer verbal explanation with examples." }, "tag": "A" },
+          { "id": "VARK-14-C", "text": { "ko": "문서 원문을 읽어봐야 확신이 든다.", "en": "Need to read the original document." }, "tag": "R" },
+          { "id": "VARK-14-D", "text": { "ko": "실제 상황에 적용해보며 감을 잡는다.", "en": "Understand by applying it to a real situation." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-15",
+        "prompt": { "ko": "용어/개념을 배울 때 나는…", "en": "When learning terms/concepts, I…" },
+        "options": [
+          { "id": "VARK-15-A", "text": { "ko": "그림/아이콘과 연결해서 기억한다.", "en": "Link them to images/icons." }, "tag": "V" },
+          { "id": "VARK-15-B", "text": { "ko": "발음/소리를 반복하면서 익힌다.", "en": "Repeat pronunciation/sounds." }, "tag": "A" },
+          { "id": "VARK-15-C", "text": { "ko": "정의를 적고 예문을 써보며 익힌다.", "en": "Write definitions and example sentences." }, "tag": "R" },
+          { "id": "VARK-15-D", "text": { "ko": "실제 상황에서 써보며 익힌다.", "en": "Practice using them in real contexts." }, "tag": "K" }
+        ]
+      },
+      {
+        "id": "VARK-16",
+        "prompt": { "ko": "“이제 알겠다”라고 느끼는 순간은…", "en": "I feel I learned well when…" },
+        "options": [
+          { "id": "VARK-16-A", "text": { "ko": "머릿속에 구조가 그림처럼 그려질 때", "en": "I can “see” the structure in my head." }, "tag": "V" },
+          { "id": "VARK-16-B", "text": { "ko": "누군가에게 말로 쉽게 설명할 수 있을 때", "en": "I can explain it clearly out loud." }, "tag": "A" },
+          { "id": "VARK-16-C", "text": { "ko": "글로 정리했을 때 논리가 딱 맞아떨어질 때", "en": "My written notes feel logically complete." }, "tag": "R" },
+          { "id": "VARK-16-D", "text": { "ko": "실제로 해내거나 만들어낼 수 있을 때", "en": "I can actually do it or build something with it." }, "tag": "K" }
+        ]
+      }
+    ],
+    "kolb": [
+      {
+        "id": "KOLB-01",
+        "prompt": { "ko": "새로운 기술을 배울 때 나는 보통…", "en": "When learning a new skill, I usually…" },
+        "options": [
+          { "id": "KOLB-01-A", "text": { "ko": "일단 해보면서 감을 잡는다.", "en": "Jump in and try first." }, "tag": "AE" },
+          { "id": "KOLB-01-B", "text": { "ko": "먼저 지켜보고 흐름을 파악한다.", "en": "Observe first to see the flow." }, "tag": "RO" },
+          { "id": "KOLB-01-C", "text": { "ko": "원리/개념을 이해한 뒤 시작한다.", "en": "Understand the theory before starting." }, "tag": "AC" },
+          { "id": "KOLB-01-D", "text": { "ko": "내 경험과 연결해 “어떤 느낌인지”부터 잡는다.", "en": "Connect it to lived experience first." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-02",
+        "prompt": { "ko": "문제가 생기면 나는…", "en": "When a problem shows up, I…" },
+        "options": [
+          { "id": "KOLB-02-A", "text": { "ko": "해결책을 여러 개 빠르게 시도해본다.", "en": "Try several fixes quickly." }, "tag": "AE" },
+          { "id": "KOLB-02-B", "text": { "ko": "잠깐 멈추고 상황을 정리해 돌아본다.", "en": "Pause and reflect on what’s happening." }, "tag": "RO" },
+          { "id": "KOLB-02-C", "text": { "ko": "원인-결과를 논리적으로 분석한다.", "en": "Analyze cause-and-effect logically." }, "tag": "AC" },
+          { "id": "KOLB-02-D", "text": { "ko": "현장/사람 입장에서 먼저 체감해본다.", "en": "Feel it from the real-world perspective first." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-03",
+        "prompt": { "ko": "내가 선호하는 학습 방식은…", "en": "My preferred learning is…" },
+        "options": [
+          { "id": "KOLB-03-A", "text": { "ko": "프로젝트/실험으로 배우기", "en": "Learn through projects/experiments" }, "tag": "AE" },
+          { "id": "KOLB-03-B", "text": { "ko": "사례를 보고 의미를 해석해보기", "en": "Interpret meaning from cases" }, "tag": "RO" },
+          { "id": "KOLB-03-C", "text": { "ko": "모델/프레임워크로 정리해보기", "en": "Organize via models/frameworks" }, "tag": "AC" },
+          { "id": "KOLB-03-D", "text": { "ko": "실제 경험/현장에서 부딪히며 배우기", "en": "Learn through real experiences" }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-04",
+        "prompt": { "ko": "팀에서 아이디어를 발전시킬 때 나는…", "en": "In a team, to develop an idea, I…" },
+        "options": [
+          { "id": "KOLB-04-A", "text": { "ko": "빨리 프로토타입/샘플을 만들어본다.", "en": "Build a quick prototype." }, "tag": "AE" },
+          { "id": "KOLB-04-B", "text": { "ko": "여러 의견을 듣고 정리해본다.", "en": "Gather views and reflect." }, "tag": "RO" },
+          { "id": "KOLB-04-C", "text": { "ko": "가설과 논리를 먼저 세운다.", "en": "Start with hypotheses and logic." }, "tag": "AC" },
+          { "id": "KOLB-04-D", "text": { "ko": "사용자/현장 이야기를 먼저 듣는다.", "en": "Start with user/field stories." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-05",
+        "prompt": { "ko": "강의를 들을 때 나는…", "en": "In a lecture, I…" },
+        "options": [
+          { "id": "KOLB-05-A", "text": { "ko": "“이걸 어디에 써먹지?”를 먼저 찾는다.", "en": "Look for how to use it immediately." }, "tag": "AE" },
+          { "id": "KOLB-05-B", "text": { "ko": "듣고 나서 정리하며 곱씹는다.", "en": "Reflect and organize after listening." }, "tag": "RO" },
+          { "id": "KOLB-05-C", "text": { "ko": "정의/구조/원리가 중요하다.", "en": "Definitions and structure matter most." }, "tag": "AC" },
+          { "id": "KOLB-05-D", "text": { "ko": "내 경험과 연결될 때 가장 잘 이해된다.", "en": "I understand best when it connects to my experience." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-06",
+        "prompt": { "ko": "새 정보를 접하면 나는…", "en": "When I receive new information, I…" },
+        "options": [
+          { "id": "KOLB-06-A", "text": { "ko": "작게라도 바로 실행해보며 확인한다.", "en": "Validate by doing a small test." }, "tag": "AE" },
+          { "id": "KOLB-06-B", "text": { "ko": "시간을 두고 의미를 생각해본다.", "en": "Sit with it and reflect." }, "tag": "RO" },
+          { "id": "KOLB-06-C", "text": { "ko": "기존 지식 체계에 논리적으로 끼워 넣는다.", "en": "Fit it into a conceptual model." }, "tag": "AC" },
+          { "id": "KOLB-06-D", "text": { "ko": "내가 겪어본 경험과 연결해 납득한다.", "en": "Make sense of it through experience." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-07",
+        "prompt": { "ko": "결정을 내릴 때 나는…", "en": "When making a decision, I…" },
+        "options": [
+          { "id": "KOLB-07-A", "text": { "ko": "일단 해보고 필요하면 수정한다.", "en": "Act, then adjust." }, "tag": "AE" },
+          { "id": "KOLB-07-B", "text": { "ko": "장단점을 더 보고 생각을 정리한다.", "en": "Weigh pros/cons and reflect." }, "tag": "RO" },
+          { "id": "KOLB-07-C", "text": { "ko": "데이터/논리로 결론을 낸다.", "en": "Decide with logic/data." }, "tag": "AC" },
+          { "id": "KOLB-07-D", "text": { "ko": "직관과 경험에서 오는 감각을 믿는다.", "en": "Trust intuition and experience." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-08",
+        "prompt": { "ko": "새로운 아이디어를 평가할 때 나는…", "en": "When evaluating a new idea, I…" },
+        "options": [
+          { "id": "KOLB-08-A", "text": { "ko": "작은 테스트를 먼저 해본다.", "en": "Run a small test first." }, "tag": "AE" },
+          { "id": "KOLB-08-B", "text": { "ko": "비슷한 사례를 비교해본다.", "en": "Compare similar cases." }, "tag": "RO" },
+          { "id": "KOLB-08-C", "text": { "ko": "이론적으로 말이 되는지 본다.", "en": "Check theoretical consistency." }, "tag": "AC" },
+          { "id": "KOLB-08-D", "text": { "ko": "실제로 쓸모가 느껴지는지 본다.", "en": "Sense real-world usefulness." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-09",
+        "prompt": { "ko": "학습 후 나는 보통…", "en": "After learning, I usually…" },
+        "options": [
+          { "id": "KOLB-09-A", "text": { "ko": "바로 실전에 적용해본다.", "en": "Apply immediately." }, "tag": "AE" },
+          { "id": "KOLB-09-B", "text": { "ko": "복기하면서 다음 계획을 세운다.", "en": "Review and plan next steps." }, "tag": "RO" },
+          { "id": "KOLB-09-C", "text": { "ko": "개념을 정리해 내 방식의 구조로 만든다.", "en": "Rebuild it into my own framework." }, "tag": "AC" },
+          { "id": "KOLB-09-D", "text": { "ko": "“어떤 점이 와닿았는지” 기록한다.", "en": "Note what resonated in experience." }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-10",
+        "prompt": { "ko": "나에게 가장 힘든 학습은…", "en": "I struggle most with learning that is…" },
+        "options": [
+          { "id": "KOLB-10-A", "text": { "ko": "실행 없이 말/정리만 길게 이어지는 것", "en": "All talk, no doing" }, "tag": "AE" },
+          { "id": "KOLB-10-B", "text": { "ko": "너무 빨리 지나가서 돌아볼 시간이 없는 것", "en": "Too fast, no reflection" }, "tag": "RO" },
+          { "id": "KOLB-10-C", "text": { "ko": "근거 없이 “감으로만” 하자는 것", "en": "Intuition with no rationale" }, "tag": "AC" },
+          { "id": "KOLB-10-D", "text": { "ko": "현실과 전혀 연결되지 않는 추상만 있는 것", "en": "Pure abstraction with no connection" }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-11",
+        "prompt": { "ko": "질문을 할 때 나는 보통…", "en": "When I ask questions, I often ask…" },
+        "options": [
+          { "id": "KOLB-11-A", "text": { "ko": "“그럼 지금 뭘 하면 돼요?”", "en": "“What should I do next?”" }, "tag": "AE" },
+          { "id": "KOLB-11-B", "text": { "ko": "“왜 이렇게 된 거죠?”", "en": "“Why did this happen?”" }, "tag": "RO" },
+          { "id": "KOLB-11-C", "text": { "ko": "“원리/전제는 뭐예요?”", "en": "“What’s the principle/assumption?”" }, "tag": "AC" },
+          { "id": "KOLB-11-D", "text": { "ko": "“실제로 해보면 어떤 느낌이었어요?”", "en": "“What was it like in practice?”" }, "tag": "CE" }
+        ]
+      },
+      {
+        "id": "KOLB-12",
+        "prompt": { "ko": "내가 “이해했다”는 의미는…", "en": "“I understand” means…" },
+        "options": [
+          { "id": "KOLB-12-A", "text": { "ko": "실제로 해낼 수 있다.", "en": "I can do it." }, "tag": "AE" },
+          { "id": "KOLB-12-B", "text": { "ko": "의미를 돌아보며 설명할 수 있다.", "en": "I can reflect on its meaning." }, "tag": "RO" },
+          { "id": "KOLB-12-C", "text": { "ko": "개념적으로 구조화해 설명할 수 있다.", "en": "I can explain it conceptually." }, "tag": "AC" },
+          { "id": "KOLB-12-D", "text": { "ko": "내 경험으로 납득이 된다.", "en": "It makes sense through experience." }, "tag": "CE" }
+        ]
+      }
+    ],
+    "gardner": [
+      { "id": "MI-01", "prompt": { "ko": "나는 규칙/패턴을 찾아내는 걸 좋아한다.", "en": "I enjoy spotting patterns and inferring rules." }, "tag": "LOG" },
+      { "id": "MI-02", "prompt": { "ko": "숫자나 데이터로 설명하면 더 빨리 이해된다.", "en": "I understand faster when explained with numbers or data." }, "tag": "LOG" },
+      { "id": "MI-03", "prompt": { "ko": "문제를 단계별로 쪼개서 해결하는 편이다.", "en": "I tend to break problems into steps to solve them." }, "tag": "LOG" },
+
+      { "id": "MI-04", "prompt": { "ko": "글로 적어보면 생각이 더 또렷해진다.", "en": "Writing things down makes my thinking clearer." }, "tag": "LIN" },
+      { "id": "MI-05", "prompt": { "ko": "말/글 표현을 다듬는 걸 은근히 즐긴다.", "en": "I enjoy refining how things are expressed in words." }, "tag": "LIN" },
+      { "id": "MI-06", "prompt": { "ko": "읽기나 글쓰기를 하면 집중이 잘 된다.", "en": "Reading or writing helps me focus." }, "tag": "LIN" },
+
+      { "id": "MI-07", "prompt": { "ko": "머릿속으로 배치/구조를 그려가며 생각하는 편이다.", "en": "I can imagine layouts/structures in my head." }, "tag": "SPA" },
+      { "id": "MI-08", "prompt": { "ko": "그림/도식/지도 같은 자료가 있으면 이해가 빨라진다.", "en": "Diagrams, maps, or visuals speed up my understanding." }, "tag": "SPA" },
+      { "id": "MI-09", "prompt": { "ko": "색, 모양, 위치 같은 시각 정보를 잘 기억한다.", "en": "I tend to remember visual details like color, shape, and position." }, "tag": "SPA" },
+
+      { "id": "MI-10", "prompt": { "ko": "리듬이나 멜로디가 있으면 더 잘 외워진다.", "en": "Rhythm or melody helps me remember." }, "tag": "MUS" },
+      { "id": "MI-11", "prompt": { "ko": "말투/톤 변화(억양)에 비교적 민감한 편이다.", "en": "I’m fairly sensitive to changes in tone/pitch." }, "tag": "MUS" },
+      { "id": "MI-12", "prompt": { "ko": "반복되는 소리 패턴을 금방 알아차린다.", "en": "I quickly notice repeating sound patterns." }, "tag": "MUS" },
+
+      { "id": "MI-13", "prompt": { "ko": "직접 해보면 훨씬 빨리 배운다.", "en": "I learn much faster by doing it myself." }, "tag": "KIN" },
+      { "id": "MI-14", "prompt": { "ko": "오래 앉아 있으면 집중이 떨어지고, 움직이면 다시 집중된다.", "en": "Sitting too long hurts my focus; moving helps me refocus." }, "tag": "KIN" },
+      { "id": "MI-15", "prompt": { "ko": "손으로 만지고 조작하는 활동이 이해에 도움이 된다.", "en": "Hands-on manipulation helps me learn." }, "tag": "KIN" },
+
+      { "id": "MI-16", "prompt": { "ko": "사람과 얘기하다 보면 생각이 정리된다.", "en": "Talking with people helps organize my thoughts." }, "tag": "INTER" },
+      { "id": "MI-17", "prompt": { "ko": "상대의 감정/분위기를 빠르게 파악하는 편이다.", "en": "I’m fairly good at reading others’ emotions and the room." }, "tag": "INTER" },
+      { "id": "MI-18", "prompt": { "ko": "혼자보다 같이 할 때 동기나 성과가 더 난다.", "en": "I’m more motivated and perform better with others than alone." }, "tag": "INTER" },
+
+      { "id": "MI-19", "prompt": { "ko": "내가 왜 이걸 좋아/싫어하는지 스스로 설명할 수 있다.", "en": "I can explain to myself why I like/dislike something." }, "tag": "INTRA" },
+      { "id": "MI-20", "prompt": { "ko": "목표를 세우고 혼자 페이스를 잡는 편이다.", "en": "I’m good at setting goals and pacing myself." }, "tag": "INTRA" },
+      { "id": "MI-21", "prompt": { "ko": "혼자 생각 정리할 시간이 꼭 필요하다.", "en": "I need alone time to process and reset." }, "tag": "INTRA" }
+    ]
+  },
+  "results": {
+    "vark": {
+      "V": {
+        "title": { "ko": "시각형 (Visual)", "en": "Visual (V)" },
+        "summary": { "ko": "한눈에 구조를 ‘그림처럼’ 잡아야 이해가 빠른 타입입니다.", "en": "You learn fastest when you can see the structure." },
+        "traits": {
+          "ko": ["표/도식/정리된 슬라이드를 보면 바로 감이 옵니다.", "색, 위치, 레이아웃 같은 시각 단서에 강합니다.", "글이 길어지면 지치기 쉽지만, 구조화되면 집중이 크게 올라갑니다."],
+          "en": ["Diagrams and clean slides make it click quickly.", "You rely on visual cues like color, layout, and structure.", "Long text can drag, but structure boosts focus."]
+        },
+        "study_tips": {
+          "ko": ["“한 장 요약(도식+키워드)” → “짧은 문장” 순서로 정리하세요.", "색 규칙을 고정하세요(정의/핵심/주의/예시).", "오답/실수는 화살표/흐름도로 다시 그려보면 오래 갑니다."],
+          "en": ["Create a one-page visual summary first, then add short sentences.", "Use consistent color rules (definitions/key points/cautions/examples).", "Re-map mistakes with arrows/flows so they stick."]
+        },
+        "recommended_formats": {
+          "ko": ["마인드맵", "흐름도", "인포그래픽", "슬라이드 요약", "화이트보드 정리"],
+          "en": ["Mind maps", "Flowcharts", "Infographics", "Slide summaries", "Whiteboarding"]
+        }
+      },
+      "A": {
+        "title": { "ko": "청각형 (Auditory)", "en": "Auditory (A)" },
+        "summary": { "ko": "듣고 말로 풀어야 이해가 정리되는 타입입니다.", "en": "You learn best by listening and talking it through." },
+        "traits": {
+          "ko": ["설명을 들으면서 이해가 붙고, 말해보면 더 또렷해집니다.", "스터디/질문/대화에서 실력이 빨리 늡니다.", "혼자 조용히 읽기만 하면 효율이 떨어질 수 있습니다."],
+          "en": ["Hearing explanations helps you lock it in; speaking clarifies it.", "You improve quickly through discussion and Q&A.", "Silent reading-only sessions may feel less effective."]
+        },
+        "study_tips": {
+          "ko": ["핵심 개념을 “30초 설명”으로 녹음해두고, 다음날 한 번 더 들어보세요.", "스터디에서는 “내가 설명할 파트”를 정하면 이해가 확 올라갑니다(teach-back).", "암기 내용은 리듬/라임/연상 문장으로 짧게 만들어 반복하세요."],
+          "en": ["Record a 30-second explanation and replay it the next day.", "Assign yourself a teach-back part in study groups.", "Memorize with short rhythmic/mnemonic lines."]
+        },
+        "recommended_formats": {
+          "ko": ["인강(오디오 포함)", "팟캐스트", "음성 메모", "스터디 토론", "발표/설명 연습"],
+          "en": ["Audio lectures", "Podcasts", "Voice notes", "Group discussion", "Explain-out-loud practice"]
+        }
+      },
+      "R": {
+        "title": { "ko": "읽기/쓰기형 (Reading/Writing)", "en": "Reading/Writing (R)" },
+        "summary": { "ko": "글로 정리해야 ‘내 것’이 되는 타입입니다.", "en": "You learn best by reading and writing it into your own words." },
+        "traits": {
+          "ko": ["정의/정리된 문서/목차가 있으면 안정적으로 이해합니다.", "필기, 요약, 재구성이 강점입니다.", "말로 들은 내용도 글로 바꾸면 확신이 생깁니다."],
+          "en": ["You prefer structured text: definitions, outlines, docs.", "Note-taking, summarizing, and rewriting are strengths.", "Converting ideas into text builds confidence."]
+        },
+        "study_tips": {
+          "ko": ["학습 직후 10분: “요약 5줄 + 키워드 5개 + 질문 3개” 템플릿을 쓰세요.", "표/그림은 문장으로 번역해 적어보세요(번역하면 기억이 오래 갑니다).", "오답노트는 “원인–정답 근거–재발 방지”로 정리하면 시험에서 강력합니다."],
+          "en": ["Use a post-study template: 5-line summary + 5 keywords + 3 questions.", "Translate tables/diagrams into sentences to deepen retention.", "Write mistake notes as cause → correct reasoning → prevention."]
+        },
+        "recommended_formats": {
+          "ko": ["문서/핸드아웃", "교재", "요약 노트", "체크리스트", "Q&A 플래시카드"],
+          "en": ["Docs/handouts", "Textbooks", "Summaries", "Checklists", "Q&A flashcards"]
+        }
+      },
+      "K": {
+        "title": { "ko": "체감/활동형 (Kinesthetic)", "en": "Kinesthetic (K)" },
+        "summary": { "ko": "직접 해보고 부딪혀야 감이 오는 타입입니다.", "en": "You learn fastest by doing, testing, and applying." },
+        "traits": {
+          "ko": ["실습/과제/사례 적용에서 이해가 확 붙습니다.", "듣기만/읽기만 오래 하면 집중이 떨어질 수 있습니다.", "결과물이 있을 때(데모/과제/프로젝트) 학습이 고정됩니다."],
+          "en": ["Practice and application make it click quickly.", "Long passive sessions may reduce focus.", "Learning sticks when you produce artifacts (demos/projects)."]
+        },
+        "study_tips": {
+          "ko": ["개념 1개당 “미니 실습 10–15분”을 붙이세요(바로 써먹기).", "25분 집중 + 5분 움직임(스트레칭/걷기) 루틴이 잘 맞습니다.", "실패 기록을 간단히 남기세요: 무엇→왜→다음 변경."],
+          "en": ["Attach a 10–15 minute mini-practice per concept.", "Use 25/5 focus cycles with movement breaks.", "Keep a simple failure log: what → why → next change."]
+        },
+        "recommended_formats": {
+          "ko": ["실습 과제", "프로젝트", "시뮬레이션", "워크숍", "케이스 스터디"],
+          "en": ["Labs", "Projects", "Simulations", "Workshops", "Case studies"]
+        }
+      },
+      "V+A": {
+        "title": { "ko": "멀티모달: 시각+청각 (V+A)", "en": "Multimodal: Visual + Auditory (V+A)" },
+        "summary": { "ko": "“보면서 설명까지 들을 때” 이해가 가장 빨라집니다.", "en": "You learn best with narrated visuals." },
+        "traits": {
+          "ko": ["인강/영상처럼 화면+해설 조합에서 몰입이 좋습니다.", "시각 요약과 구두 설명을 같이 쓰면 기억이 오래 갑니다.", "혼자 보기만 하거나 듣기만 하면 효율이 덜할 수 있습니다."],
+          "en": ["You thrive with screen + explanation.", "Combining visual notes with spoken explanation boosts retention.", "Visual-only or audio-only can feel incomplete."]
+        },
+        "study_tips": {
+          "ko": ["영상 보면서 핵심을 따라 말하고, 30초 음성 요약을 남기세요.", "다음날 2배속 스킵 복습 + 내 음성 요약 재생을 붙이세요.", "슬라이드/판서 캡처 3장만 골라 “말로 설명”해보면 정리가 됩니다."],
+          "en": ["Speak your summary while watching; record a 30-second recap.", "Next day: quick 2x review + replay your recap.", "Pick 3 key screenshots and explain them aloud."]
+        },
+        "recommended_formats": {
+          "ko": ["인강/강의 영상", "화면 공유 튜토리얼", "설명형 슬라이드", "오디오+슬라이드", "화이트보드 영상"],
+          "en": ["Narrated videos", "Screen-share tutorials", "Explained slide decks", "Audio + slides", "Whiteboard videos"]
+        }
+      },
+      "V+R": {
+        "title": { "ko": "멀티모달: 시각+읽기/쓰기 (V+R)", "en": "Multimodal: Visual + Reading/Writing (V+R)" },
+        "summary": { "ko": "그림으로 구조 잡고, 글로 마무리하면 완성되는 타입입니다.", "en": "Visual map first, written notes to lock it in." },
+        "traits": {
+          "ko": ["도식으로 큰 틀을 잡으면 공부가 훨씬 편해집니다.", "글로 정리할 때 ‘이해했다’는 확신이 생깁니다.", "정리물이 쌓이면 속도가 점점 빨라지는 편입니다."],
+          "en": ["Diagrams give you the big picture quickly.", "Writing creates confidence and clarity.", "You speed up as your notes accumulate."]
+        },
+        "study_tips": {
+          "ko": ["마인드맵 → 1페이지 목차형 요약으로 변환하세요.", "표/그림을 “문장으로 번역”해 적으면 시험 때 강합니다.", "오답은 “그림 1개 + 문장 3줄” 조합으로 정리하세요."],
+          "en": ["Convert mind maps into a one-page outline.", "Translate visuals into sentences for strong recall.", "For mistakes: 1 diagram + 3 sentences."]
+        },
+        "recommended_formats": {
+          "ko": ["도식+노트", "인포그래픽+요약", "정리 문서", "개념 비교표", "한 장 요약"],
+          "en": ["Annotated diagrams", "Infographic + summary", "Structured notes", "Comparison tables", "One-page summaries"]
+        }
+      },
+      "V+K": {
+        "title": { "ko": "멀티모달: 시각+체감 (V+K)", "en": "Multimodal: Visual + Kinesthetic (V+K)" },
+        "summary": { "ko": "“보고 바로 따라 하기”가 최적입니다.", "en": "Watch, then immediately do." },
+        "traits": {
+          "ko": ["예시(샘플)가 있으면 실습 정확도가 확 올라갑니다.", "따라 한 뒤 변형해보는 과정에서 실력이 빨리 늘어납니다.", "긴 설명보다 ‘데모 → 실습’ 흐름이 잘 맞습니다."],
+          "en": ["Examples boost your practice accuracy.", "You improve fast by copying, then adapting.", "Demo → practice works better than long explanations."]
+        },
+        "study_tips": {
+          "ko": ["예시 1개 따라 만든 뒤, “내 버전 1개”를 바로 추가하세요.", "과정 캡처(스크린샷/메모)로 반복 학습 속도를 올리세요.", "실습 결과를 “전/후”로 비교해 차이를 눈으로 확인하세요."],
+          "en": ["After copying one example, build one personal variant.", "Capture steps (screenshots/notes) to speed repetition.", "Compare before/after outputs visually."]
+        },
+        "recommended_formats": {
+          "ko": ["튜토리얼+실습", "데모 과제", "워크숍", "따라하기 코스", "프로젝트 기반 학습"],
+          "en": ["Tutorial + practice", "Demo tasks", "Workshops", "Follow-along courses", "Project-based learning"]
+        }
+      },
+      "A+R": {
+        "title": { "ko": "멀티모달: 청각+읽기/쓰기 (A+R)", "en": "Multimodal: Auditory + Reading/Writing (A+R)" },
+        "summary": { "ko": "듣고 나서 글로 정리할 때 머리에 제대로 남습니다.", "en": "Listen, then write to solidify." },
+        "traits": {
+          "ko": ["강의를 들은 뒤 필기/요약으로 정리하면 학습이 완성됩니다.", "말로 이해한 걸 글로 바꾸는 과정에서 빈틈이 보입니다.", "정리 템플릿이 있으면 성과가 크게 올라갑니다."],
+          "en": ["Lectures + note structure completes learning for you.", "Writing reveals gaps and strengthens understanding.", "Templates significantly boost consistency."]
+        },
+        "study_tips": {
+          "ko": ["강의 후 “요약 5줄 + 질문 3개 + 키워드 5개”를 고정 루틴으로.", "30초 음성 요약 + 5줄 텍스트 요약을 둘 다 남겨보세요.", "다음날 질문 3개만 다시 풀어도 복습 효과가 큽니다."],
+          "en": ["Use a fixed routine: 5-line summary + 3 questions + 5 keywords.", "Keep both a 30-second audio recap and a short text recap.", "Next day, revisit only the 3 questions for fast review."]
+        },
+        "recommended_formats": {
+          "ko": ["인강+필기", "오디오+요약", "요약 노트 템플릿", "강의노트", "Q&A 문서"],
+          "en": ["Lectures + notes", "Audio + summaries", "Structured templates", "Lecture notes", "Q&A docs"]
+        }
+      },
+      "A+K": {
+        "title": { "ko": "멀티모달: 청각+체감 (A+K)", "en": "Multimodal: Auditory + Kinesthetic (A+K)" },
+        "summary": { "ko": "설명을 들으면서 손으로 해볼 때 가장 빨리 늡니다.", "en": "Verbal guidance + hands-on practice is your best combo." },
+        "traits": {
+          "ko": ["코칭/피드백이 있는 실습에서 성장 속도가 빠릅니다.", "실행 중에 바로 질문하고 바로 해결하는 스타일이 잘 맞습니다.", "혼자 조용히 이론만 보면 답답할 수 있습니다."],
+          "en": ["You grow fastest with coached, feedback-rich practice.", "Real-time questions and fixes suit you.", "Pure theory without action can feel frustrating."]
+        },
+        "study_tips": {
+          "ko": ["따라하기 실습을 선택하고, 막히면 즉시 질문/검색으로 해결하세요.", "실습을 녹화/기록해 “다음엔 어디를 줄일지” 체크하세요.", "실습 끝나면 “오늘 배운 동작 3개”만 말로 정리하면 기억이 유지됩니다."],
+          "en": ["Choose follow-along practice; resolve blockers immediately.", "Record practice to see what to improve next time.", "End by verbally summarizing 3 things you did today."]
+        },
+        "recommended_formats": {
+          "ko": ["코칭형 수업", "워크숍", "페어 실습", "라이브 코딩/라이브 데모", "실습 중심 강의"],
+          "en": ["Coached sessions", "Workshops", "Pair practice", "Live coding/demos", "Practice-first courses"]
+        }
+      },
+      "R+K": {
+        "title": { "ko": "멀티모달: 읽기/쓰기+체감 (R+K)", "en": "Multimodal: Reading/Writing + Kinesthetic (R+K)" },
+        "summary": { "ko": "문서로 이해하고 실습으로 확정하는 타입입니다.", "en": "Read the steps, then lock it in by doing." },
+        "traits": {
+          "ko": ["가이드/체크리스트가 있으면 실습 효율이 급상승합니다.", "기록(로그/노트)이 쌓일수록 실력이 안정적으로 올라갑니다.", "“읽고 → 해보고 → 기록” 사이클이 잘 맞습니다."],
+          "en": ["Guides/checklists dramatically improve your practice speed.", "Logs and notes stabilize long-term skill.", "Read → do → record is your best cycle."]
+        },
+        "study_tips": {
+          "ko": ["체크리스트대로 실습하고, 결과를 한 줄 로그로 남기세요.", "오류는 “원인–해결–재발 방지”로 정리하면 같은 실수를 줄입니다.", "실습 전 2분만 문서를 훑고(목차), 실습 후 다시 문서로 복기하세요."],
+          "en": ["Practice via checklists and keep one-line outcome logs.", "Document errors as cause → fix → prevention.", "Skim docs before practice; revisit after to reflect."]
+        },
+        "recommended_formats": {
+          "ko": ["매뉴얼+실습", "레시피형 가이드", "문서 기반 프로젝트", "체크리스트 학습", "오답/오류 노트"],
+          "en": ["Manuals + practice", "Recipe-style guides", "Doc-driven projects", "Checklist learning", "Mistake/error notes"]
+        }
+      },
+      "BALANCED": {
+        "title": { "ko": "균형형 (Balanced)", "en": "Balanced" },
+        "summary": { "ko": "상황에 따라 학습 방식을 바꿔 쓰는 ‘유연한 타입’입니다.", "en": "You adapt your learning style to the goal and context." },
+        "traits": {
+          "ko": ["한 가지 방식에 고정되지 않아 환경 변화에 강합니다.", "목표에 따라 최적 조합을 찾는 능력이 있습니다.", "루틴만 잘 만들면 성과가 안정적으로 올라갑니다."],
+          "en": ["You’re resilient across different learning contexts.", "You can optimize methods based on goals.", "Strong routines make your performance very consistent."]
+        },
+        "study_tips": {
+          "ko": ["목표별로 포맷을 정하세요: 개념(V/R) → 적용(K) → 복습(A).", "한 주제당 “시각 요약 + 텍스트 요약 + 미니 실습” 3단 루틴이 잘 맞습니다.", "컨디션이 떨어지는 날은 ‘한 가지 포맷’만 고정해도 충분합니다(예: 요약 5줄)."],
+          "en": ["Match format to goal: concepts (V/R) → apply (K) → review (A).", "Use a 3-step loop: visual summary + written summary + mini practice.", "On low-energy days, stick to one simple format (e.g., 5-line recap)."]
+        },
+        "recommended_formats": {
+          "ko": ["혼합 루틴(영상+문서+실습)", "프로젝트+요약", "스터디+개인 복습", "주간 복습 루틴", "포맷 교차 학습"],
+          "en": ["Blended routines (video + docs + practice)", "Projects + summaries", "Group + solo review", "Weekly review routines", "Mixed-format learning"]
+        }
+      }
+    },
+    "kolb": {
+      "DIVERGER": {
+        "title": { "ko": "발산형 (Diverger)", "en": "Diverger" },
+        "summary": { "ko": "여러 관점을 관찰하고 ‘의미’를 해석하면서 배우는 타입입니다.", "en": "You learn by observing and exploring multiple perspectives." },
+        "traits": {
+          "ko": ["사람/상황의 맥락을 잘 읽고 공감 기반 이해가 강합니다.", "아이디어 발상, 사례 해석, “왜?” 질문에 강합니다.", "실행 전 관찰·정리 시간이 있어야 몰입이 됩니다."],
+          "en": ["Strong at context and empathy-based understanding.", "Great at ideation and interpreting “why.”", "You prefer reflection before action."]
+        },
+        "study_tips": {
+          "ko": ["케이스 1개를 보고 “관찰 3개 + 인사이트 1개”를 남기세요.", "토론 후 ‘내 관점 vs 다른 관점’을 분리해 적으세요.", "결론을 서두르기보다 비교 사례를 2–3개 더 보세요."],
+          "en": ["After a case: write 3 observations + 1 insight.", "Separate your view vs others’ view in notes.", "Compare 2–3 more examples before final conclusions."]
+        },
+        "recommended_formats": {
+          "ko": ["케이스 스터디", "토론", "저널링", "관찰 기반 강의", "리플렉션 템플릿"],
+          "en": ["Case studies", "Discussion", "Journaling", "Reflective lectures", "Reflection templates"]
+        }
+      },
+      "ASSIMILATOR": {
+        "title": { "ko": "동화형 (Assimilator)", "en": "Assimilator" },
+        "summary": { "ko": "개념을 체계로 만들 때 실력이 붙는 타입입니다.", "en": "You learn by building clear theories and mental models." },
+        "traits": {
+          "ko": ["정의/원리/구조가 명확할수록 편합니다.", "“왜 그런가”를 먼저 알고 싶어합니다.", "프레임워크/정리 노트에서 강점이 큽니다."],
+          "en": ["You prioritize structure, principles, and clarity.", "You want “why” before “how.”", "Frameworks and conceptual notes are your strength."]
+        },
+        "study_tips": {
+          "ko": ["‘정의–전제–예외–예시’ 템플릿으로 정리하세요.", "트리 구조(대주제→소주제)로 노트를 만들면 기억이 오래 갑니다.", "실습 전에 Q&A로 개념이 흔들리지 않는지 점검하세요."],
+          "en": ["Use definition → assumptions → exceptions → examples.", "Build hierarchical notes for long-term recall.", "Validate the model with quick Q&A before practice."]
+        },
+        "recommended_formats": {
+          "ko": ["교재/논문 요약", "프레임워크 강의", "개념 정리 문서", "요약 노트", "개념 지도"],
+          "en": ["Textbooks/papers", "Framework lectures", "Concept docs", "Structured notes", "Concept maps"]
+        }
+      },
+      "CONVERGER": {
+        "title": { "ko": "수렴형 (Converger)", "en": "Converger" },
+        "summary": { "ko": "배운 걸 빨리 ‘써먹어’ 문제를 해결하는 타입입니다.", "en": "You learn by applying concepts to solve concrete problems." },
+        "traits": {
+          "ko": ["실전 적용과 문제 해결에 강합니다.", "목표/기준이 뚜렷할수록 속도가 납니다.", "추상적인 얘기만 길면 지루할 수 있습니다."],
+          "en": ["Strong in real-world application and problem-solving.", "Clear goals and criteria increase speed.", "Too much theory without use can feel slow."]
+        },
+        "study_tips": {
+          "ko": ["개념 1개당 문제 3개(기본/응용/실전)로 바로 적용하세요.", "작업을 체크리스트로 쪼개고, 완료 기준(DoD)을 정하세요.", "결과를 지표/산출물로 확인하면 학습이 더 빨라집니다."],
+          "en": ["For each concept, do 3 problems (basic/applied/real).", "Break work into checklists with clear completion criteria.", "Validate learning via metrics and tangible outputs."]
+        },
+        "recommended_formats": {
+          "ko": ["문제 풀이", "실습", "프로젝트", "랩", "케이스 기반 과제"],
+          "en": ["Problem sets", "Labs", "Projects", "Hands-on exercises", "Applied cases"]
+        }
+      },
+      "ACCOMMODATOR": {
+        "title": { "ko": "적응형 (Accommodator)", "en": "Accommodator" },
+        "summary": { "ko": "시행착오를 통해 빠르게 감을 잡는 실행형입니다.", "en": "You learn fastest through trial-and-error and real experience." },
+        "traits": {
+          "ko": ["일단 해보고 조정하는 데 강합니다.", "실전/현장에서 에너지가 올라갑니다.", "피드백이 있으면 성장 속도가 더 빨라집니다."],
+          "en": ["You prefer “try, then adjust.”", "Real situations energize you.", "Fast feedback accelerates your growth."]
+        },
+        "study_tips": {
+          "ko": ["10–20분 단위로 작은 실험을 반복하세요(빠른 사이클).", "실패 기록: 무엇→왜→다음 변경(딱 3줄이면 충분).", "멘토/동료에게 빠르게 피드백 받는 루프를 만드세요."],
+          "en": ["Run quick 10–20 minute experiments in short cycles.", "Keep a 3-line failure log: what → why → next change.", "Build a fast feedback loop with a mentor/peer."]
+        },
+        "recommended_formats": {
+          "ko": ["프로토타이핑", "현장 프로젝트", "코칭/피드백", "해커톤형 학습", "실험 기반 학습"],
+          "en": ["Prototyping", "Real-world projects", "Coaching/feedback", "Hackathon-style learning", "Experiment-driven learning"]
+        }
+      },
+      "MIXED_TEMPLATE": {
+        "title": { "ko": "혼합형 (Mixed)", "en": "Mixed" },
+        "summary": {
+          "ko": "두 가지 스타일 점수가 비슷합니다. 상황에 따라 두 방식이 모두 강점이 될 수 있습니다.",
+          "en": "Two styles are very close. Depending on context, both can be strengths."
+        },
+        "traits": {
+          "ko": ["두 스타일의 장점을 번갈아 적용해보며 나에게 맞는 루틴을 찾는 것이 효과적입니다."],
+          "en": ["Alternate both approaches to discover the routine that works best for you."]
+        },
+        "study_tips": {
+          "ko": ["결과 화면에서 두 스타일의 팁을 번갈아 1주씩 적용해보고, 효율이 더 좋은 조합을 고정하세요."],
+          "en": ["Try each style’s tips for a week and lock in the combination that yields better results."]
+        },
+        "recommended_formats": {
+          "ko": ["두 스타일의 추천 포맷을 혼합"],
+          "en": ["Blend the recommended formats from both styles"]
+        }
+      }
+    },
+    "gardner": {
+      "LOG": {
+        "title": { "ko": "논리·수학 지능", "en": "Logical–Mathematical" },
+        "summary": { "ko": "규칙과 근거가 있어야 빨리 이해하는 타입입니다.", "en": "You learn best through logic, rules, and problem-solving." },
+        "traits": {
+          "ko": ["원인-결과, 패턴, 단계적 해결에 강합니다.", "기준/제약조건이 명확할수록 속도가 납니다.", "근거 없이 “그냥 이렇게 하자”는 설명이 답답할 수 있습니다."],
+          "en": ["Strong with cause-effect, patterns, and stepwise reasoning.", "Clear constraints increase your speed.", "Intuition-only explanations may feel unsatisfying."]
+        },
+        "study_tips": {
+          "ko": ["개념을 규칙/조건문으로 바꿔 적어보세요(“만약~이면, ~한다”).", "“왜?”를 3번 물어 논리 흐름을 한 줄로 요약하세요.", "문제는 난이도별(기본→응용→변형)로 반복해 패턴을 쌓으세요."],
+          "en": ["Convert concepts into if/then rules and constraints.", "Ask “why?” three times and summarize the logic chain in one line.", "Practice by difficulty (basic → applied → variations) to build patterns."]
+        },
+        "recommended_formats": {
+          "ko": ["문제 풀이", "데이터/그래프 설명", "로직 노트", "알고리즘식 정리", "실험 설계"],
+          "en": ["Problem sets", "Data/graph explanations", "Logic notes", "Algorithmic summaries", "Experiment design"]
+        }
+      },
+      "LIN": {
+        "title": { "ko": "언어 지능", "en": "Linguistic" },
+        "summary": { "ko": "말과 글로 정리할 때 실력이 붙습니다.", "en": "Language—reading, writing, and expression—drives your learning." },
+        "traits": {
+          "ko": ["내 말로 설명하거나 글로 쓰면 이해가 단단해집니다.", "예시/비유를 만들면 기억이 오래 갑니다.", "표현이 애매하면 찝찝해서 더 확인하려는 경향이 있습니다."],
+          "en": ["Explaining in your own words strengthens understanding.", "Analogies/examples improve retention.", "You like clear wording; ambiguity pushes you to clarify."]
+        },
+        "study_tips": {
+          "ko": ["“내 말로 5문장 요약”을 기본 루틴으로 잡으세요.", "어려운 개념은 비유 1개 + 예시 1개를 문장으로 만들어보세요.", "플래시카드는 ‘정의’보다 ‘질문-답’ 형태가 더 강합니다."],
+          "en": ["Use a “5 sentences in my own words” routine.", "Write 1 analogy + 1 example sentence for hard concepts.", "Prefer Q&A flashcards over pure definitions."]
+        },
+        "recommended_formats": {
+          "ko": ["요약 노트", "글쓰기(노션/블로그)", "토론 스크립트", "독서/정리", "발표 원고"],
+          "en": ["Summaries", "Writing (notes/blog)", "Discussion scripts", "Reading + annotation", "Presentation scripts"]
+        }
+      },
+      "SPA": {
+        "title": { "ko": "공간 지능", "en": "Spatial" },
+        "summary": { "ko": "시각화(그림/구조)로 이해가 빨라집니다.", "en": "Visual structure and spatial thinking accelerate learning." },
+        "traits": {
+          "ko": ["도식/지도/그림이 있으면 바로 큰 틀이 잡힙니다.", "머릿속에 배치가 잡히면 기억이 오래 갑니다.", "글만 길게 늘어지면 내용이 ‘흩어져’ 보일 수 있습니다."],
+          "en": ["Diagrams give you the big picture fast.", "Mental layouts support long-term recall.", "Long text can feel scattered without structure."]
+        },
+        "study_tips": {
+          "ko": ["주제당 “그림 1장 요약”을 만들고, 화살표로 흐름을 연결하세요.", "비슷한 개념은 표로 비교(차이점/공통점)하면 정리가 빨라집니다.", "색/아이콘을 고정해 반복 사용하면 복습이 훨씬 쉬워집니다."],
+          "en": ["Create a one-diagram summary per topic and connect flows with arrows.", "Compare similar concepts in a table (differences/commonalities).", "Reuse consistent colors/icons to make review easier."]
+        },
+        "recommended_formats": {
+          "ko": ["마인드맵", "흐름도", "인포그래픽", "화이트보드", "시각 노트(스케치노트)"],
+          "en": ["Mind maps", "Flowcharts", "Infographics", "Whiteboarding", "Visual note-taking"]
+        }
+      },
+      "MUS": {
+        "title": { "ko": "음악 지능", "en": "Musical" },
+        "summary": { "ko": "리듬/톤 같은 ‘소리 단서’를 활용하면 잘 외워집니다.", "en": "Sound cues (rhythm, tone, repetition) strengthen memory." },
+        "traits": {
+          "ko": ["리듬/반복이 들어가면 암기가 확 좋아집니다.", "억양/톤/말투 변화에 민감해 뉘앙스를 잘 잡는 편입니다.", "‘소리로 한번 정리’하면 기억이 오래 유지됩니다."],
+          "en": ["Rhythm and repetition boost memorization.", "You’re sensitive to tone and nuance.", "Audio summaries help retention."]
+        },
+        "study_tips": {
+          "ko": ["핵심을 짧은 문장으로 만들고 리듬 있게 반복하세요.", "어려운 내용은 라임/연상 구절로 “코드화”해보세요.", "음성 메모로 요약하고 이동 시간에 반복 재생하세요."],
+          "en": ["Turn key points into short rhythmic phrases and repeat them.", "Encode hard content with rhyme/mnemonic lines.", "Record voice notes and replay during commutes."]
+        },
+        "recommended_formats": {
+          "ko": ["오디오 요약", "낭독", "리듬 암기법", "발표 연습", "반복 청취"],
+          "en": ["Audio recaps", "Read-aloud", "Rhythm mnemonics", "Presentation practice", "Replay-based review"]
+        }
+      },
+      "KIN": {
+        "title": { "ko": "신체·운동 지능", "en": "Bodily–Kinesthetic" },
+        "summary": { "ko": "손으로 해보면서 배울 때 가장 빠릅니다.", "en": "Hands-on practice and movement drive your learning." },
+        "traits": {
+          "ko": ["실습/제작/조작이 들어가면 집중이 잘 됩니다.", "결과물이 나와야 ‘이해했다’는 감각이 생깁니다.", "오래 앉아 있기만 하면 효율이 떨어질 수 있습니다."],
+          "en": ["Hands-on activity boosts your focus.", "Producing something makes learning feel real.", "Sitting too long can reduce efficiency."]
+        },
+        "study_tips": {
+          "ko": ["개념 1개당 미니 실습을 붙이세요(10–15분이면 충분).", "20–30분마다 짧은 움직임 휴식을 넣어 리셋하세요.", "산출물(데모/과제/기록)을 남기면 다음 학습이 훨씬 빨라집니다."],
+          "en": ["Attach a 10–15 minute mini-practice per concept.", "Use movement breaks every 20–30 minutes.", "Save artifacts (demos/logs) to speed up future learning."]
+        },
+        "recommended_formats": {
+          "ko": ["실습 과제", "프로젝트", "워크숍", "시뮬레이션", "메이킹/제작"],
+          "en": ["Labs", "Projects", "Workshops", "Simulations", "Making/building"]
+        }
+      },
+      "INTER": {
+        "title": { "ko": "대인관계 지능", "en": "Interpersonal" },
+        "summary": { "ko": "같이 하면 더 빨리 배우는 타입입니다.", "en": "You learn best through interaction and collaboration." },
+        "traits": {
+          "ko": ["대화/피드백으로 이해가 빠르게 정리됩니다.", "스터디/협업 환경에서 동기와 성과가 올라갑니다.", "설명(teach-back)을 할 때 실력이 가장 빨리 늡니다."],
+          "en": ["Conversation and feedback clarify fast.", "Groups increase motivation and performance.", "Teaching others accelerates your growth."]
+        },
+        "study_tips": {
+          "ko": ["스터디에서 ‘내가 발표할 파트’를 정해 책임감을 만들세요.", "질문 리스트를 미리 만들고, 대화로 답을 검증하세요.", "5분이라도 “누군가에게 설명”하는 시간을 루틴으로 넣으세요."],
+          "en": ["Assign yourself a teach-back segment in a group.", "Prepare question lists and validate answers in discussion.", "Build a routine of explaining to someone, even for 5 minutes."]
+        },
+        "recommended_formats": {
+          "ko": ["스터디", "멘토링", "코칭", "페어 학습", "리뷰 미팅"],
+          "en": ["Study groups", "Mentoring", "Coaching", "Peer learning", "Review sessions"]
+        }
+      },
+      "INTRA": {
+        "title": { "ko": "자기성찰 지능", "en": "Intrapersonal" },
+        "summary": { "ko": "혼자 깊게 정리할 때 실력이 붙습니다.", "en": "Self-reflection and internal clarity fuel your learning." },
+        "traits": {
+          "ko": ["목표/동기를 스스로 조절하는 힘이 있습니다.", "“왜 배우는지”가 분명할수록 집중이 오래 갑니다.", "혼자 생각 정리 시간이 없으면 학습이 흩어질 수 있습니다."],
+          "en": ["Strong self-management of goals and motivation.", "A clear “why” sustains long focus.", "Without solo reflection time, learning can feel scattered."]
+        },
+        "study_tips": {
+          "ko": ["시작 전 2분: 오늘 목표 1개 + 성공 기준 1개를 적으세요.", "끝나고 3분: 됐던 것/안 됐던 것/다음 조정을 기록하세요.", "몰입 시간을 캘린더에 고정하고, 방해 요소를 줄이세요."],
+          "en": ["Before: write 1 goal + 1 success criterion (2 minutes).", "After: log what worked, what didn’t, and your next adjustment (3 minutes).", "Schedule deep-work blocks and reduce distractions."]
+        },
+        "recommended_formats": {
+          "ko": ["자기주도 강좌", "저널링", "개인 노트 시스템(노션/옵시디언)", "복기 루틴", "조용한 독학"],
+          "en": ["Self-paced courses", "Journaling", "Personal note systems", "Reflection routines", "Quiet solo study"]
+        }
+      }
+    }
+  }
+}

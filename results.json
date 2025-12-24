@@ -1,0 +1,527 @@
+{
+  "version": "1.0",
+  "locale": { "supported": ["ko", "en"], "structure": "single_object_per_string" },
+  "rules": {
+    "vark": {
+      "input": "single-select items where each option maps to one of V/A/R/K",
+      "scoring": { "V": "+1 per V option", "A": "+1 per A option", "R": "+1 per R option", "K": "+1 per K option" },
+      "result_selection": {
+        "primary": "highest score",
+        "multimodal": "if top1 - top2 <= 1, return combined label (e.g., V+K)",
+        "balanced": "if max(score)-min(score) <= 2 AND at least three modalities are within 1 point of the top score, return BALANCED"
+      },
+      "presentation": {
+        "show": ["title", "summary", "traits", "study_tips", "recommended_formats"],
+        "when_multimodal": "show combined card + short note that two preferences are close; optionally show both singles below as secondary sections"
+      }
+    },
+    "kolb": {
+      "input": "single-select items where each option maps to one of CE/RO/AC/AE",
+      "scoring": { "CE": "+1 per CE option", "RO": "+1 per RO option", "AC": "+1 per AC option", "AE": "+1 per AE option" },
+      "derive_styles": {
+        "DIVERGER": "CE + RO",
+        "ASSIMILATOR": "AC + RO",
+        "CONVERGER": "AC + AE",
+        "ACCOMMODATOR": "CE + AE"
+      },
+      "result_selection": {
+        "primary": "max(style_scores)",
+        "mixed": "if top1 == top2, return MIXED with both styles ordered by (style name) or consistent priority; if top1 - top2 == 1, optionally still label as primary but show 'close secondary' note"
+      },
+      "presentation": {
+        "show_close_secondary_when": "top1 - top2 <= 1",
+        "copy_behavior": "if MIXED, concatenate both outcomes (or show tabs) while keeping the same section structure"
+      }
+    },
+    "gardner": {
+      "input": "Likert 1–5 statements mapped to one of 7 intelligences",
+      "scoring": {
+        "aggregation": "average per intelligence (recommended) or sum; averages are comparable if item counts per intelligence are equal",
+        "normalize": "not required if equal number of items per intelligence"
+      },
+      "result_selection": {
+        "primary": "top 2 intelligences by average score",
+        "show_top_3_when": "if (score_2 - score_3) <= 0.3 OR (score_1 - score_2) <= 0.3 (optional 'cluster' display)",
+        "ties": "if exact ties, include all tied in the displayed set but cap at 3; if more than 3 tied, show 3 and label 'tied cluster'"
+      },
+      "presentation": {
+        "default": "show Top 2 strengths + a sentence encouraging the user to use these as 'study leverage points'",
+        "optional": "allow user to expand to see all 7 scores in a bar list"
+      }
+    },
+    "ui": {
+      "common": {
+        "sections_order": ["summary", "traits", "study_tips", "recommended_formats"],
+        "tone": "practical, non-diagnostic",
+        "disclaimer": {
+          "ko": "이 결과는 자기 이해를 돕기 위한 참고용입니다. 진단 목적이 아닙니다.",
+          "en": "This result is for self-reflection and learning guidance, not a diagnosis."
+        }
+      }
+    }
+  },
+  "results": {
+    "vark": {
+      "V": {
+        "title": { "ko": "시각형 (Visual)", "en": "Visual (V)" },
+        "summary": {
+          "ko": "당신은 시각 정보로 구조를 빠르게 파악하는 학습자입니다.",
+          "en": "You learn best by seeing structure and patterns."
+        },
+        "traits": {
+          "ko": [
+            "글보다 도표/차트/그림으로 큰 그림을 잡습니다.",
+            "색, 위치, 형태 같은 시각적 단서에 강합니다.",
+            "정보가 구조화되면 집중과 이해가 빠르게 올라갑니다."
+          ],
+          "en": [
+            "You grasp the big picture through diagrams and visual structure.",
+            "You remember visual cues like color, layout, and shape.",
+            "You focus better when information is organized spatially."
+          ]
+        },
+        "study_tips": {
+          "ko": [
+            "마인드맵/흐름도로 먼저 정리한 뒤, 짧은 문장으로 보완하세요.",
+            "한 페이지 요약(그림 + 키워드)으로 복습을 고정 루틴화하세요.",
+            "색상 규칙(정의/예시/주의)을 정해 반복 사용하세요."
+          ],
+          "en": [
+            "Start with mind maps/flowcharts, then add brief text.",
+            "Review with a one-page visual summary (diagram + keywords).",
+            "Use consistent color rules (definitions/examples/cautions)."
+          ]
+        },
+        "recommended_formats": {
+          "ko": ["다이어그램", "인포그래픽", "슬라이드", "화이트보드 정리", "화면 설명 중심 영상"],
+          "en": ["Diagrams", "Infographics", "Slides", "Whiteboard summaries", "Screen-based videos"]
+        }
+      },
+      "A": {
+        "title": { "ko": "청각형 (Auditory)", "en": "Auditory (A)" },
+        "summary": {
+          "ko": "당신은 듣고 말하면서 이해가 깊어지는 학습자입니다.",
+          "en": "You learn best by hearing and speaking ideas aloud."
+        },
+        "traits": {
+          "ko": [
+            "설명을 듣거나 토론할 때 이해가 빠릅니다.",
+            "소리 내어 말하면 사고가 정리됩니다.",
+            "리듬/라임/구두 반복이 암기에 도움이 됩니다."
+          ],
+          "en": [
+            "You understand quickly through listening and discussion.",
+            "Speaking out loud organizes your thinking.",
+            "Sound patterns (rhymes, repetition) support memory."
+          ]
+        },
+        "study_tips": {
+          "ko": [
+            "핵심 개념을 30초로 말로 요약해 녹음해보세요.",
+            "Teach-back(상대에게 설명)으로 이해를 점검하세요.",
+            "암기 항목은 리듬/연상 문장으로 만들어 반복하세요."
+          ],
+          "en": [
+            "Record a 30-second spoken summary of key concepts.",
+            "Use teach-back to check your understanding.",
+            "Turn memorization items into rhythmic or mnemonic phrases."
+          ]
+        },
+        "recommended_formats": {
+          "ko": ["오디오 강의/팟캐스트", "음성 메모", "토론형 스터디", "발표/설명 연습", "녹음 복습"],
+          "en": ["Audio lectures/podcasts", "Voice notes", "Discussion groups", "Explaining/teaching practice", "Replay-based review"]
+        }
+      },
+      "R": {
+        "title": { "ko": "읽기/쓰기형 (Reading/Writing)", "en": "Reading/Writing (R)" },
+        "summary": {
+          "ko": "당신은 텍스트로 정리할 때 학습 효율이 올라갑니다.",
+          "en": "You learn best through words—reading and writing."
+        },
+        "traits": {
+          "ko": [
+            "정의/목록/문서 형태의 정보에서 안정적으로 이해합니다.",
+            "노트 작성과 재구성이 강점입니다.",
+            "내 언어로 글로 정리될 때 확신이 생깁니다."
+          ],
+          "en": [
+            "You prefer definitions, lists, and structured text.",
+            "Note-taking and rewriting are your strengths.",
+            "Confidence rises when you can express it in your own words."
+          ]
+        },
+        "study_tips": {
+          "ko": [
+            "학습 후 10분: 요약 5줄 + 핵심 용어 5개를 작성하세요.",
+            "다이어그램/표는 문장으로 번역해보세요.",
+            "시험/면접 대비는 Q&A 문서(질문-답)로 만들면 강력합니다."
+          ],
+          "en": [
+            "After learning: write a 5-line summary + 5 key terms.",
+            "Translate diagrams/tables into sentences.",
+            "For exams/interviews, build a Q&A doc (question → answer)."
+          ]
+        },
+        "recommended_formats": {
+          "ko": ["문서/핸드아웃", "교재", "요약 노트", "체크리스트", "텍스트 플래시카드"],
+          "en": ["Written docs/handouts", "Textbooks", "Summaries", "Checklists", "Text flashcards"]
+        }
+      },
+      "K": {
+        "title": { "ko": "체감/활동형 (Kinesthetic)", "en": "Kinesthetic (K)" },
+        "summary": {
+          "ko": "당신은 직접 해보며 빠르게 배우는 학습자입니다.",
+          "en": "You learn best by doing and engaging hands-on."
+        },
+        "traits": {
+          "ko": [
+            "실습/적용/사례 기반에서 이해가 크게 상승합니다.",
+            "수동적 학습이 길어지면 집중이 떨어질 수 있습니다.",
+            "현장감 있는 예시와 활동이 납득을 돕습니다."
+          ],
+          "en": [
+            "Your understanding jumps through practice and application.",
+            "Long passive learning can reduce focus.",
+            "Real examples and activities help the content stick."
+          ]
+        },
+        "study_tips": {
+          "ko": [
+            "개념 1개 학습 후 10–15분 미니 과제로 바로 적용하세요.",
+            "손이 가는 학습(손필기/플래시카드/데모)을 섞으세요.",
+            "25분 집중 + 5분 움직임(스트레칭)으로 리듬을 만드세요."
+          ],
+          "en": [
+            "After each concept, do a 10–15 minute mini task to apply it.",
+            "Use tactile learning: handwriting, flashcards, demos.",
+            "Use 25/5 focus cycles with movement breaks."
+          ]
+        },
+        "recommended_formats": {
+          "ko": ["실습 과제", "프로젝트", "시뮬레이션", "워크숍", "케이스 스터디"],
+          "en": ["Hands-on tasks", "Projects", "Simulations", "Workshops", "Case studies"]
+        }
+      },
+      "V+A": {
+        "title": { "ko": "멀티모달: 시각+청각 (V+A)", "en": "Multimodal: Visual + Auditory (V+A)" },
+        "summary": {
+          "ko": "보고 듣는 조합에서 학습 효율이 극대화됩니다.",
+          "en": "You learn best when you can both see and hear the explanation."
+        },
+        "traits": {
+          "ko": [
+            "설명된 시각 자료(슬라이드/영상)에서 몰입이 높습니다.",
+            "이미지 구조 + 음성 해설이 함께 있을 때 이해가 빠릅니다."
+          ],
+          "en": [
+            "You thrive with narrated visuals (slides/videos with explanation).",
+            "Visual structure plus spoken guidance speeds understanding."
+          ]
+        },
+        "study_tips": {
+          "ko": ["영상/슬라이드를 보며 핵심을 소리 내 요약해 녹음하세요.", "요약 음성을 다음날 다시 들으며 시각 요약과 연결하세요."],
+          "en": ["Record a spoken recap while viewing the visuals.", "Replay your recap the next day while scanning your visual notes."]
+        },
+        "recommended_formats": {
+          "ko": ["강의 영상", "화면 공유 튜토리얼", "설명형 슬라이드", "오디오+슬라이드"],
+          "en": ["Narrated videos", "Screen-share tutorials", "Explained slide decks", "Audio + slides"]
+        }
+      },
+      "V+R": {
+        "title": { "ko": "멀티모달: 시각+읽기/쓰기 (V+R)", "en": "Multimodal: Visual + Reading/Writing (V+R)" },
+        "summary": { "ko": "시각적으로 구조화한 뒤 텍스트로 완성할 때 강합니다.", "en": "You excel by mapping visually, then finalizing in text." },
+        "traits": {
+          "ko": ["그림으로 전체 구조를 잡고, 문서로 확정하는 흐름이 자연스럽습니다.", "정리된 노트가 생기면 이해와 기억이 안정됩니다."],
+          "en": ["You sketch the structure first, then lock it in with writing.", "Clear notes stabilize understanding and recall."]
+        },
+        "study_tips": {
+          "ko": ["마인드맵/도식 → 1페이지 요약문으로 변환하세요.", "표/그림을 ‘문장으로 번역’해 개념을 고정하세요."],
+          "en": ["Convert mind maps into a one-page written summary.", "Translate visuals into sentences to solidify concepts."]
+        },
+        "recommended_formats": {
+          "ko": ["다이어그램+노트", "인포그래픽+요약", "개념 정리 문서"],
+          "en": ["Annotated diagrams", "Infographic + summary", "Structured concept notes"]
+        }
+      },
+      "V+K": {
+        "title": { "ko": "멀티모달: 시각+체감 (V+K)", "en": "Multimodal: Visual + Kinesthetic (V+K)" },
+        "summary": { "ko": "보면서 따라 하고, 즉시 손으로 해볼 때 최적입니다.", "en": "You learn best by watching and immediately doing." },
+        "traits": {
+          "ko": ["따라하기(모방) 기반 학습에서 성장이 빠릅니다.", "시각 예시가 있어야 실습이 더 정확해집니다."],
+          "en": ["Follow-along learning accelerates your progress.", "Visual examples improve practice accuracy."]
+        },
+        "study_tips": {
+          "ko": ["튜토리얼을 보면서 같은 결과물을 즉시 만들어보세요.", "‘예시 1개’당 ‘내 버전 1개’를 바로 추가해 확장하세요."],
+          "en": ["Mirror tutorials in real time by building the same output.", "For each example, create one personal variant to extend it."]
+        },
+        "recommended_formats": {
+          "ko": ["튜토리얼+실습", "워크숍", "데모 기반 과제"],
+          "en": ["Tutorial + practice", "Workshops", "Demo-based tasks"]
+        }
+      },
+      "A+R": {
+        "title": { "ko": "멀티모달: 청각+읽기/쓰기 (A+R)", "en": "Multimodal: Auditory + Reading/Writing (A+R)" },
+        "summary": { "ko": "듣고 정리(필기)할 때 이해가 깊어집니다.", "en": "You learn best by listening, then capturing it in writing." },
+        "traits": {
+          "ko": ["강의를 듣고 노트로 구조화할 때 성과가 큽니다.", "말로 들은 내용을 글로 ‘내 언어화’하면 기억이 오래 갑니다."],
+          "en": ["You do well with lectures plus structured notes.", "Turning spoken ideas into your own words boosts retention."]
+        },
+        "study_tips": {
+          "ko": ["강의 후 ‘요약 5줄 + 질문 3개’를 작성하세요.", "음성 요약(30초)과 텍스트 요약(5줄)을 둘 다 남기세요."],
+          "en": ["After listening, write a 5-line summary + 3 questions.", "Keep both a 30-second audio recap and a 5-line text recap."]
+        },
+        "recommended_formats": {
+          "ko": ["강의+노트", "오디오북+요약", "팟캐스트+정리 문서"],
+          "en": ["Lectures + notes", "Audiobooks + summaries", "Podcast + structured doc"]
+        }
+      },
+      "A+K": {
+        "title": { "ko": "멀티모달: 청각+체감 (A+K)", "en": "Multimodal: Auditory + Kinesthetic (A+K)" },
+        "summary": { "ko": "설명을 들으며 바로 실행할 때 가장 잘 배웁니다.", "en": "You learn best when you hear guidance while doing." },
+        "traits": {
+          "ko": ["코칭/피드백이 있는 실습 환경에서 성장이 빠릅니다.", "실행 중에 설명을 들으면 이해가 즉시 정렬됩니다."],
+          "en": ["You grow fast in coached, feedback-rich practice.", "Real-time verbal guidance aligns your understanding quickly."]
+        },
+        "study_tips": {
+          "ko": ["‘따라해보기’ 과제를 선택하고, 과정 중 질문을 즉시 해결하세요.", "실습을 녹음/기록해 다음 반복에서 더 빨리 개선하세요."],
+          "en": ["Choose follow-along tasks and resolve questions immediately during practice.", "Record your practice to iterate faster next time."]
+        },
+        "recommended_formats": {
+          "ko": ["코칭형 수업", "실습 워크숍", "페어 실습"],
+          "en": ["Coached sessions", "Hands-on workshops", "Pair practice"]
+        }
+      },
+      "R+K": {
+        "title": { "ko": "멀티모달: 읽기/쓰기+체감 (R+K)", "en": "Multimodal: Reading/Writing + Kinesthetic (R+K)" },
+        "summary": { "ko": "문서로 이해하고 실습으로 확정하는 타입입니다.", "en": "You learn best by reading the steps, then doing the steps." },
+        "traits": {
+          "ko": ["체계적인 가이드가 있으면 실습 효율이 크게 올라갑니다.", "기록(로그/노트)이 실력 고정에 도움이 됩니다."],
+          "en": ["Structured guides significantly improve your practice efficiency.", "Logging what you did helps lock in learning."]
+        },
+        "study_tips": {
+          "ko": ["체크리스트 기반으로 실습하고, 결과를 한 줄 로그로 남기세요.", "실패/오류 케이스를 ‘원인-해결’ 템플릿으로 기록하세요."],
+          "en": ["Practice with checklists and keep one-line outcome logs.", "Record failures using a cause → fix template."]
+        },
+        "recommended_formats": {
+          "ko": ["매뉴얼+실습", "레시피형 가이드", "문서 기반 프로젝트"],
+          "en": ["Manual + practice", "Recipe-style guides", "Doc-driven projects"]
+        }
+      },
+      "BALANCED": {
+        "title": { "ko": "균형형 (Balanced V+A+R+K)", "en": "Balanced (V+A+R+K)" },
+        "summary": {
+          "ko": "한 가지 방식에 고정되지 않고, 상황에 따라 학습 방식을 최적화하는 타입입니다.",
+          "en": "You’re flexible—your learning adapts to the context and goal."
+        },
+        "traits": {
+          "ko": ["과목/목표에 따라 포맷을 바꾸는 것이 자연스럽습니다.", "편향이 적어 다양한 환경에서 안정적입니다."],
+          "en": ["Switching formats by goal feels natural to you.", "You’re stable across many learning environments."]
+        },
+        "study_tips": {
+          "ko": ["개념=V/R, 숙련=K, 복습=A처럼 목표별 포맷을 설계하세요.", "한 주제당 ‘시각 요약 + 텍스트 요약 + 미니 실습’ 3단 루틴을 쓰세요."],
+          "en": ["Match format to goal: concepts=V/R, skill=K, review=A.", "Use a 3-step routine: visual summary + text summary + mini practice."]
+        },
+        "recommended_formats": {
+          "ko": ["혼합 루틴", "블렌디드 학습(영상+문서+실습)", "프로젝트+정리 노트"],
+          "en": ["Blended routines", "Video + docs + practice", "Projects + summary notes"]
+        }
+      }
+    },
+    "kolb": {
+      "DIVERGER": {
+        "title": { "ko": "발산형 (Diverger)", "en": "Diverger" },
+        "summary": {
+          "ko": "다양한 관점을 관찰하고 의미를 해석하며 배우는 타입입니다.",
+          "en": "You learn by observing experiences and exploring multiple perspectives."
+        },
+        "traits": {
+          "ko": ["맥락과 사람의 관점을 잘 읽고 공감 기반 이해가 강합니다.", "아이디어 발상과 사례 해석(‘왜?’)에 강합니다.", "성급한 실행보다 충분한 관찰 시간이 필요합니다."],
+          "en": ["Strong at context and empathy-based understanding.", "Great at ideation and interpreting “why.”", "You prefer observation before action."]
+        },
+        "study_tips": {
+          "ko": ["사례 → 관찰/느낀 점 → 인사이트를 3단계로 기록하세요.", "토론 후 ‘내 관점 vs 다른 관점’을 구분해 메모하세요.", "결론을 서두르지 말고 비교 사례를 2–3개 더 보세요."],
+          "en": ["Use a 3-step reflection: case → observations/feelings → insights.", "After discussions, note my view vs other views.", "Compare 2–3 additional examples before finalizing conclusions."]
+        },
+        "recommended_formats": {
+          "ko": ["케이스 스터디", "관찰 기반 강의", "토론", "저널링"],
+          "en": ["Case studies", "Reflective lectures", "Group discussion", "Journaling"]
+        }
+      },
+      "ASSIMILATOR": {
+        "title": { "ko": "동화형 (Assimilator)", "en": "Assimilator" },
+        "summary": { "ko": "이론과 논리를 체계화해 이해하는 타입입니다.", "en": "You learn by building clear theories and mental models." },
+        "traits": {
+          "ko": ["구조/원리/정합성을 중요하게 봅니다.", "실무보다 ‘왜 그런가’를 먼저 알고 싶어합니다.", "프레임워크/개념 정리에 강합니다."],
+          "en": ["You prioritize structure, principles, and coherence.", "You want “why” before “how.”", "Strong with frameworks and conceptual clarity."]
+        },
+        "study_tips": {
+          "ko": ["정의–전제–결론–예외 순서로 정리하세요.", "노트를 트리 구조(큰 주제→하위 개념)로 구성하세요.", "실습 전 간단한 Q&A로 개념 모델을 점검하세요."],
+          "en": ["Organize as definition → assumptions → conclusion → exceptions.", "Use hierarchical notes (topic → sub-concepts).", "Before practice, test your model with a short Q&A."]
+        },
+        "recommended_formats": {
+          "ko": ["교재/논문 요약", "프레임워크 강의", "개념 중심 문서", "정리 노트"],
+          "en": ["Textbooks/papers", "Framework lectures", "Concept docs", "Structured notes"]
+        }
+      },
+      "CONVERGER": {
+        "title": { "ko": "수렴형 (Converger)", "en": "Converger" },
+        "summary": { "ko": "논리로 이해하고 빠르게 적용해 해결하는 타입입니다.", "en": "You learn by solving problems and applying concepts in practice." },
+        "traits": {
+          "ko": ["‘실제로 어떻게 작동하지?’에 강합니다.", "목표 지향, 문제 해결, 성과 중심 학습을 선호합니다.", "추상 논의가 길면 지루해질 수 있습니다."],
+          "en": ["Strong with “How does this work in real life?”", "Goal-oriented and problem-solving driven.", "Pure theory without application can feel slow."]
+        },
+        "study_tips": {
+          "ko": ["개념 1개당 문제 3개(쉬움/보통/응용)로 바로 적용하세요.", "목표를 작게 쪼개 체크리스트로 진행하세요.", "결과를 지표/산출물로 확인하면 학습이 빨라집니다."],
+          "en": ["Apply each concept with 3 problems (easy/medium/applied).", "Break goals into checklists and iterate.", "Validate learning with metrics and tangible outputs."]
+        },
+        "recommended_formats": {
+          "ko": ["연습문제", "실습", "프로젝트 기반 과정", "랩/워크숍"],
+          "en": ["Problem sets", "Labs", "Project-based learning", "Workshops"]
+        }
+      },
+      "ACCOMMODATOR": {
+        "title": { "ko": "적응형 (Accommodator)", "en": "Accommodator" },
+        "summary": { "ko": "시행착오로 빠르게 배우는 실행형 타입입니다.", "en": "You learn fastest through trial-and-error and real experiences." },
+        "traits": {
+          "ko": ["직관과 경험을 바탕으로 빠르게 움직입니다.", "완벽한 계획보다 ‘일단 해보고 조정’이 강점입니다.", "실전에서 에너지가 올라갑니다."],
+          "en": ["You act quickly based on intuition and experience.", "You prefer “try, then adjust” over perfect plans.", "You gain energy in real-world situations."]
+        },
+        "study_tips": {
+          "ko": ["10–20분 단위의 작은 실험을 빠르게 반복하세요.", "무엇을 했고/왜 실패했고/다음엔 무엇을 바꿀지 기록하세요.", "멘토/피드백 루프를 붙이면 성장 속도가 크게 올라갑니다."],
+          "en": ["Run quick 10–20 minute experiments repeatedly.", "Log: what you did, why it failed, what you’ll change next.", "Add a mentor/feedback loop to accelerate growth."]
+        },
+        "recommended_formats": {
+          "ko": ["현장 프로젝트", "실습 중심 과정", "코칭/피드백", "프로토타이핑"],
+          "en": ["Real-world projects", "Hands-on courses", "Coaching/feedback", "Prototyping"]
+        }
+      },
+      "MIXED_TEMPLATE": {
+        "title": { "ko": "혼합형 (Mixed)", "en": "Mixed" },
+        "summary": {
+          "ko": "두 가지 스타일 점수가 매우 비슷합니다. 상황에 따라 두 방식이 모두 강점이 될 수 있습니다.",
+          "en": "Two styles are very close. Depending on context, both can be strengths."
+        },
+        "traits": { "ko": ["가까운 두 스타일의 장점을 함께 활용하세요."], "en": ["Leverage the strengths of both close styles."] },
+        "study_tips": {
+          "ko": ["결과 화면에서 두 스타일의 팁을 번갈아 적용해보고, 효율이 더 좋은 루틴을 고정하세요."],
+          "en": ["Alternate the two tip sets and lock in the routine that produces better outcomes."]
+        },
+        "recommended_formats": { "ko": ["두 스타일의 권장 포맷을 혼합"], "en": ["Blend the recommended formats from both styles"] }
+      }
+    },
+    "gardner": {
+      "LOG": {
+        "title": { "ko": "논리·수학 지능 (Logical–Mathematical)", "en": "Logical–Mathematical" },
+        "summary": { "ko": "논리, 패턴, 문제 해결로 학습 효율이 올라갑니다.", "en": "You learn best through logic, patterns, and problem-solving." },
+        "traits": {
+          "ko": ["추론과 원인-결과 분석에 강합니다.", "규칙과 기준이 명확할수록 속도가 붙습니다.", "근거 없는 감(직관) 중심 설명은 답답할 수 있습니다."],
+          "en": ["Strong in reasoning and cause-and-effect analysis.", "Clear rules and constraints boost speed.", "Pure intuition without rationale can feel unsatisfying."]
+        },
+        "study_tips": {
+          "ko": ["개념을 규칙/조건문/수식으로 바꿔보세요.", "‘왜?’를 3번 물어 논리 흐름을 만드세요.", "연습문제를 난이도별로 반복해 패턴을 쌓으세요."],
+          "en": ["Translate concepts into rules/conditions/formulas.", "Ask “why?” three times to build a logic chain.", "Practice by difficulty to build pattern recognition."]
+        },
+        "recommended_formats": {
+          "ko": ["문제 풀이", "데이터 기반 설명", "로직/알고리즘 노트", "실험 설계"],
+          "en": ["Problem sets", "Data-driven explanations", "Logic/algorithm notes", "Experiment design"]
+        }
+      },
+      "LIN": {
+        "title": { "ko": "언어 지능 (Linguistic)", "en": "Linguistic" },
+        "summary": { "ko": "말과 글로 이해를 정교하게 만듭니다.", "en": "You learn best through language—reading, writing, and expression." },
+        "traits": {
+          "ko": ["개념을 문장으로 만들면 기억이 단단해집니다.", "토론/글쓰기에서 사고가 확장됩니다.", "정의와 예시가 명확할 때 강합니다."],
+          "en": ["Turning ideas into sentences strengthens memory.", "Discussion and writing expand thinking.", "You do well with clear definitions and examples."]
+        },
+        "study_tips": {
+          "ko": ["배운 내용을 ‘내 말로 5문장’ 작성하세요.", "어려운 개념은 비유/예시 문장으로 만들어보세요.", "플래시카드는 질문-답 형태로 구성하세요."],
+          "en": ["Write “5 sentences in my own words.”", "Create analogy/example sentences for hard concepts.", "Use Q&A style flashcards."]
+        },
+        "recommended_formats": {
+          "ko": ["요약 노트", "에세이/블로그 정리", "토론 스크립트", "읽기 자료"],
+          "en": ["Summaries", "Essays/blog notes", "Discussion scripts", "Reading materials"]
+        }
+      },
+      "SPA": {
+        "title": { "ko": "공간 지능 (Spatial)", "en": "Spatial" },
+        "summary": { "ko": "시각화와 공간적 구조에서 강점을 보입니다.", "en": "You learn best by visualizing structure in space." },
+        "traits": {
+          "ko": ["도식/지도/이미지로 이해가 빨라집니다.", "구조를 머릿속에 배치해 기억합니다.", "레이아웃이 잡히면 복잡한 정보도 쉬워집니다."],
+          "en": ["Diagrams and visuals accelerate understanding.", "You remember via mental layouts.", "Complexity becomes manageable once structure is visible."]
+        },
+        "study_tips": {
+          "ko": ["주제당 ‘그림 1장’으로 요약해보세요.", "입력→처리→출력 흐름을 화살표로 표현하세요.", "색/아이콘을 고정해 반복 사용하세요."],
+          "en": ["Summarize each topic as a single diagram.", "Draw input → process → output flows.", "Reuse consistent colors/icons."]
+        },
+        "recommended_formats": {
+          "ko": ["인포그래픽", "화이트보드", "시각 노트", "다이어그램 중심 강의"],
+          "en": ["Infographics", "Whiteboarding", "Visual note-taking", "Diagram-based lessons"]
+        }
+      },
+      "MUS": {
+        "title": { "ko": "음악 지능 (Musical)", "en": "Musical" },
+        "summary": { "ko": "소리 패턴을 활용할 때 학습이 빨라집니다.", "en": "You learn well when you leverage sound patterns." },
+        "traits": {
+          "ko": ["리듬/톤/반복을 통해 기억이 강화됩니다.", "암기/언어 학습/발표에서 강점이 나타날 수 있습니다.", "적절한 소리 단서가 있으면 효율이 좋아집니다."],
+          "en": ["Rhythm, tone, and repetition strengthen memory.", "Often strong in memorization, language learning, and presentation.", "Helpful audio cues can improve efficiency."]
+        },
+        "study_tips": {
+          "ko": ["핵심을 짧은 문장으로 만들고 리듬 있게 반복하세요.", "어려운 내용은 라임/연상 구절로 ‘코드화’하세요.", "음성 메모로 요약하고 이동 시간에 반복하세요."],
+          "en": ["Convert key points into short rhythmic phrases and repeat.", "Encode hard content with rhyme/mnemonic lines.", "Record voice notes and replay during commute."]
+        },
+        "recommended_formats": {
+          "ko": ["오디오 요약", "낭독", "암기 리듬/라임", "발표 연습"],
+          "en": ["Audio recaps", "Read-aloud", "Rhythm/rhyme mnemonics", "Presentation practice"]
+        }
+      },
+      "KIN": {
+        "title": { "ko": "신체·운동 지능 (Bodily–Kinesthetic)", "en": "Bodily–Kinesthetic" },
+        "summary": { "ko": "몸으로 해보며 실력이 빠르게 붙습니다.", "en": "You learn best through movement and hands-on practice." },
+        "traits": {
+          "ko": ["실습/체험 기반에서 집중이 높습니다.", "손으로 조작하고 만들어보면 이해가 고정됩니다.", "장시간 좌식 학습만 하면 효율이 떨어질 수 있습니다."],
+          "en": ["You focus strongly in hands-on environments.", "Building/handling things makes learning stick.", "Long passive sessions can reduce efficiency."]
+        },
+        "study_tips": {
+          "ko": ["학습을 행동 단위로 쪼개 체크리스트로 실행하세요.", "20–30분마다 짧은 움직임 휴식을 넣으세요.", "프로토타입/데모/실습 기록 같은 산출물을 남기세요."],
+          "en": ["Break learning into action steps and execute via checklist.", "Insert movement breaks every 20–30 minutes.", "Produce artifacts: prototypes, demos, practice logs."]
+        },
+        "recommended_formats": {
+          "ko": ["실습 과제", "메이킹/제작", "워크숍", "프로젝트"],
+          "en": ["Labs", "Making/building", "Workshops", "Projects"]
+        }
+      },
+      "INTER": {
+        "title": { "ko": "대인관계 지능 (Interpersonal)", "en": "Interpersonal" },
+        "summary": { "ko": "사람과 상호작용할 때 학습이 가장 잘 됩니다.", "en": "You learn best through interaction with others." },
+        "traits": {
+          "ko": ["대화/피드백으로 이해가 빠르게 정리됩니다.", "협업 환경에서 동기와 성과가 올라갑니다.", "타인의 관점에서 통찰을 얻습니다."],
+          "en": ["Conversation and feedback clarify understanding quickly.", "Collaboration boosts motivation and performance.", "You gain insight through others’ perspectives."]
+        },
+        "study_tips": {
+          "ko": ["스터디에서 발표할 파트를 정해 책임감을 만드세요.", "질문 리스트를 만들고 대화로 답을 검증하세요.", "Teach-back(설명하기)을 루틴으로 넣으세요."],
+          "en": ["Assign yourself a teach-back segment in study groups.", "Prepare question lists and validate answers in conversation.", "Make explaining to others a routine."]
+        },
+        "recommended_formats": {
+          "ko": ["스터디", "코칭", "멘토링", "페어 학습"],
+          "en": ["Study groups", "Coaching", "Mentoring", "Peer learning"]
+        }
+      },
+      "INTRA": {
+        "title": { "ko": "자기성찰 지능 (Intrapersonal)", "en": "Intrapersonal" },
+        "summary": { "ko": "혼자 깊게 성찰할 때 학습이 강해집니다.", "en": "You learn best through self-reflection and internal clarity." },
+        "traits": {
+          "ko": ["목표/동기/감정을 스스로 조절하는 힘이 있습니다.", "‘왜 배우는지’가 명확하면 집중이 오래 갑니다.", "조용한 몰입 환경에서 성과가 큽니다."],
+          "en": ["Strong at self-management of goals and motivation.", "You focus longer when your “why” is clear.", "Quiet deep work environments suit you."]
+        },
+        "study_tips": {
+          "ko": ["학습 전 2분: 오늘 목표 1개 + 성공 기준 1개를 적으세요.", "학습 후 3분: 됐던 것/안 됐던 것/다음 조정을 기록하세요.", "몰입 시간을 캘린더에 고정해 방해 요소를 줄이세요."],
+          "en": ["Before: write 1 goal + 1 success criterion.", "After: log what worked, what didn’t, and your next adjustment.", "Schedule deep-work blocks and reduce distractions."]
+        },
+        "recommended_formats": {
+          "ko": ["자기주도 학습", "저널링", "개인 노트 시스템", "자기 페이스 강좌"],
+          "en": ["Self-paced learning", "Journaling", "Personal knowledge systems", "Self-paced courses"]
+        }
+      }
+    }
+  }
+}
